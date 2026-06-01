@@ -14,7 +14,8 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/hci.h>
 
-#include <zephyr/drivers/uart.h>
+// #include <zephyr/drivers/uart.h>
+#include "print.h"
 
 #define DEVICE_NAME CONFIG_BT_DEVICE_NAME
 #define DEVICE_NAME_LEN (sizeof(DEVICE_NAME) - 1)
@@ -41,53 +42,45 @@ static const struct bt_data sd[] = {
 	BT_DATA(BT_DATA_NAME_COMPLETE, DEVICE_NAME, DEVICE_NAME_LEN),
 };
 
-// 获取uart20的节点信息
-const struct device *uart= DEVICE_DT_GET(DT_NODELABEL(uart21));
-
 static void bt_ready(int err)
 {
 	if (err) {
-		printk("Bluetooth init failed (err %d)\n", err);
+		df_print("Bluetooth init failed (err %d)\n", err);
 		return;
 	}
 
-	printk("Bluetooth initialized\n");
+	df_print("Bluetooth initialized\n");
 
 	/* 开启广播 */
 	// 使用设备的固定身份地址广播，而不是每次启动都随机生成新地址，不可连接
 	err = bt_le_adv_start(BT_LE_ADV_NCONN_IDENTITY, ad, ARRAY_SIZE(ad),
 			      sd, ARRAY_SIZE(sd));
 	if (err) {
-		printk("Advertising failed to start (err %d)\n", err);
+		df_print("Advertising failed to start (err %d)\n", err);
 		return;
 	}
 }
 
 int main(void)
 {
+	df_print_init();
+	k_msleep(5000);
+
 	int err;
-	static uint8_t message[20];
 	uint8_t count = 0;
 
-	printk("Starting Beacon Demo\n");
+	df_print("Starting Beacon Demo\n");
 
 	/* 初始化蓝牙 */
 	err = bt_enable(bt_ready);
 	if (err) {
-		printk("Bluetooth init failed (err %d)\n", err);
-	}
-
-	// 初始化串口
-	if (!device_is_ready(uart)){
-	printk("UART device not ready\r\n");
-	return 1 ;
+		df_print("Bluetooth init failed (err %d)\n", err);
 	}
 
 	while(1)
 	{
 		count ++;
-		sprintf(message, "count:%d", count); 
-		uart_tx(uart, message, sizeof(message), SYS_FOREVER_US);
+		df_print("count=%d",count);
 		k_msleep(SLEEP_TIME_MS);
 	}
 	return 0;
