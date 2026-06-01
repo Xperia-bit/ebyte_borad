@@ -14,8 +14,13 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/hci.h>
 
+#include <zephyr/drivers/uart.h>
+
 #define DEVICE_NAME CONFIG_BT_DEVICE_NAME
 #define DEVICE_NAME_LEN (sizeof(DEVICE_NAME) - 1)
+
+// 设置延时间隔
+#define SLEEP_TIME_MS	1000
 
 // 广播数据
 static const struct bt_data ad[] = {
@@ -35,6 +40,9 @@ static const struct bt_data ad[] = {
 static const struct bt_data sd[] = {
 	BT_DATA(BT_DATA_NAME_COMPLETE, DEVICE_NAME, DEVICE_NAME_LEN),
 };
+
+// 获取uart20的节点信息
+const struct device *uart= DEVICE_DT_GET(DT_NODELABEL(uart21));
 
 static void bt_ready(int err)
 {
@@ -58,13 +66,29 @@ static void bt_ready(int err)
 int main(void)
 {
 	int err;
+	static uint8_t message[20];
+	uint8_t count = 0;
 
 	printk("Starting Beacon Demo\n");
 
-	/* Initialize the Bluetooth Subsystem */
+	/* 初始化蓝牙 */
 	err = bt_enable(bt_ready);
 	if (err) {
 		printk("Bluetooth init failed (err %d)\n", err);
+	}
+
+	// 初始化串口
+	if (!device_is_ready(uart)){
+	printk("UART device not ready\r\n");
+	return 1 ;
+	}
+
+	while(1)
+	{
+		count ++;
+		sprintf(message, "count:%d", count); 
+		uart_tx(uart, message, sizeof(message), SYS_FOREVER_US);
+		k_msleep(SLEEP_TIME_MS);
 	}
 	return 0;
 }
