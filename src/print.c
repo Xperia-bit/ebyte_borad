@@ -13,6 +13,10 @@ int df_print_init(void)
 	printk("UART device not ready\r\n");
 	return 1 ;
 	}
+    else
+    {
+        return  0;
+    }
 }
 
 int df_print(const char *fmt, ...)
