@@ -6,3 +6,5 @@ project(ebyte)
 
 target_sources(app PRIVATE src/main.c)
 target_sources(app PRIVATE src/print.c)
+target_sources(app PRIVATE src/imu.c)
+target_sources(app PRIVATE src/sensor.c)

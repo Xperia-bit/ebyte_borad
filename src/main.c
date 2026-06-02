@@ -12,6 +12,8 @@
 #include <nrf_sys_event.h>
 
 #include "print.h"
+#include "imu.h"
+#include "sensor.h"
 
 #define DEVICE_NAME CONFIG_BT_DEVICE_NAME
 #define DEVICE_NAME_LEN (sizeof(DEVICE_NAME) - 1)
@@ -49,7 +51,7 @@ static const struct bt_data sd[] = {
 	BT_DATA(BT_DATA_NAME_COMPLETE, DEVICE_NAME, DEVICE_NAME_LEN),
 };
 
-void system_init(void);
+int system_init(void);
 static void bt_ready(int err);
 void button_pressed(const struct device *dev, struct gpio_callback *cb, uint32_t pins);
 
@@ -60,6 +62,13 @@ int main(void)
 
 	int err;
 	uint8_t count = 0;
+
+	// struct imu_sample imu;
+	// struct sensor_sample_bundle sensors;
+	// int ret;
+	// int imu_ret;
+	// int64_t next_sensor_log = 0;
+	// int64_t next_imu_log = 0;
 
 	df_print("Starting Beacon Demo\n");
 
@@ -72,9 +81,6 @@ int main(void)
 		df_print("Bluetooth init failed (err %d)\n", err);
 	}
 
-	// 使能传感器电源
-	// gpio_pin_set_dt(&sensor_enable, 1);
-
 	while(1)
 	{
 		count ++;
@@ -84,8 +90,9 @@ int main(void)
 	return 0;
 }
 
-void system_init(void)
+int system_init(void)
 {
+	int ret;
 	// 初始化使能引脚
 	gpio_is_ready_dt(&sensor_enable);
 	gpio_pin_configure_dt(&sensor_enable, GPIO_OUTPUT_INACTIVE);
@@ -96,6 +103,22 @@ void system_init(void)
 	gpio_init_callback(&pwr_key_cb_data, button_pressed, BIT(pwr_key.pin)); 	
 	gpio_add_callback(pwr_key.port, &pwr_key_cb_data);
 	df_print("system init ok\n");
+	// 使能传感器电源
+	gpio_pin_set_dt(&sensor_enable, 1);
+	k_msleep(100);
+	// 初始化加速度计
+	ret = sensor_init_all();
+	if (ret != 0) {
+		df_print("sensor_init_all failed: %d\n", ret);
+		return 0;
+	}
+	// 初始化IMU
+	ret = imu_init();
+	if (ret != 0) {
+		df_print("imu_init failed: %d\n", ret);
+		return 0;
+	}
+	return 1;
 }
 
 static void bt_ready(int err)

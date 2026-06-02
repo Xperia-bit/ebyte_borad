@@ -66,6 +66,7 @@
     };
 };
 
+/*           I2C           */
 &i2c22 {
     status = "okay";
     pinctrl-0 = <&i2c22_default>;
