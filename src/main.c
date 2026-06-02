@@ -8,6 +8,8 @@
 
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/device.h>
+#include <zephyr/kernel.h>
 
 #include <nrf_sys_event.h>
 
@@ -63,12 +65,12 @@ int main(void)
 	int err;
 	uint8_t count = 0;
 
-	// struct imu_sample imu;
-	// struct sensor_sample_bundle sensors;
-	// int ret;
-	// int imu_ret;
-	// int64_t next_sensor_log = 0;
-	// int64_t next_imu_log = 0;
+	struct imu_sample imu;
+	struct sensor_sample_bundle sensors;
+	int ret;
+	int imu_ret;
+	int64_t next_sensor_log = 0;
+	int64_t next_imu_log = 0;
 
 	df_print("Starting Beacon Demo\n");
 
@@ -86,6 +88,28 @@ int main(void)
 		count ++;
 		df_print("count=%d",count);
 		k_msleep(SLEEP_TIME_MS);
+
+		imu_ret = imu_fetch(&imu);
+		if (k_uptime_get() >= next_sensor_log) {
+			ret = sensor_fetch_all(&sensors);
+			if (ret == 0) {
+				if (sensors.pressure_valid || sensors.temperature_valid) {
+					df_print("baro: pressure=%.3f kPa temp=%.3f C altitude=%.3f m\n",
+						sensors.pressure_kpa,
+						sensors.temperature_c,
+						sensors.altitude_m);
+				}
+			}
+
+			next_sensor_log = k_uptime_get() + 500;
+		}
+
+		if (imu_ret == 0 && k_uptime_get() >= next_imu_log) {
+			df_print("imu: acc=(%.3f %.3f %.3f) gyro=(%.3f %.3f %.3f)\n",
+					imu.accel_mps2[0], imu.accel_mps2[1], imu.accel_mps2[2],
+					imu.gyro_rps[0], imu.gyro_rps[1], imu.gyro_rps[2]);
+			next_imu_log = k_uptime_get() + 100;
+		}
 	}
 	return 0;
 }
@@ -105,14 +129,24 @@ int system_init(void)
 	df_print("system init ok\n");
 	// 使能传感器电源
 	gpio_pin_set_dt(&sensor_enable, 1);
-	k_msleep(100);
+	k_msleep(1000);
 	// 初始化加速度计
+	ret = device_init(bmp_dev);
+    if (ret && ret != -EALREADY) {
+        df_print("device_init bmp581 failed: %d\n", ret);
+	}
+	// 初始化IMU
+	ret = device_init(imu_dev);
+	if (ret && ret != -EALREADY) {
+		df_print("device_init imu failed: %d\n", ret);
+	}
+	// 检查初始化
 	ret = sensor_init_all();
 	if (ret != 0) {
 		df_print("sensor_init_all failed: %d\n", ret);
 		return 0;
 	}
-	// 初始化IMU
+	// 检查初始化
 	ret = imu_init();
 	if (ret != 0) {
 		df_print("imu_init failed: %d\n", ret);

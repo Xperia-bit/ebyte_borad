@@ -9,6 +9,8 @@ struct imu_sample {
 	float gyro_rps[3];
 };
 
+extern const struct device *const imu_dev;
+
 int imu_init(void);
 int imu_fetch(struct imu_sample *sample);
 

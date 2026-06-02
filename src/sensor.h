@@ -11,6 +11,8 @@ struct sensor_sample_bundle {
 	bool temperature_valid;
 };
 
+extern const struct device *const bmp_dev;
+
 int sensor_init_all(void);
 int sensor_fetch_all(struct sensor_sample_bundle *sample);
 

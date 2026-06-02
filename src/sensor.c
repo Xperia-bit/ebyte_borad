@@ -17,7 +17,7 @@
 #error "Missing devicetree alias: bmp581"
 #endif
 
-static const struct device *const pressure_dev = DEVICE_DT_GET(DT_ALIAS(bmp581));
+const struct device *const bmp_dev = DEVICE_DT_GET(DT_ALIAS(bmp581));
 
 static double pressure_to_altitude_m(double pressure_kpa)
 {
@@ -26,8 +26,8 @@ static double pressure_to_altitude_m(double pressure_kpa)
 
 int sensor_init_all(void)
 {
-	if (!device_is_ready(pressure_dev)) {
-		df_print("pressure sensor not ready: %s\n", pressure_dev->name);
+	if (!device_is_ready(bmp_dev)) {
+		df_print("pressure sensor not ready: %s\n", bmp_dev->name);
 		return -ENODEV;
 	}
 
@@ -46,15 +46,15 @@ int sensor_fetch_all(struct sensor_sample_bundle *sample)
 
 	*sample = (struct sensor_sample_bundle){0};
 
-	ret = sensor_sample_fetch_chan(pressure_dev, SENSOR_CHAN_ALL);
+	ret = sensor_sample_fetch_chan(bmp_dev, SENSOR_CHAN_ALL);
 	if (ret == 0) {
-		if (sensor_channel_get(pressure_dev, SENSOR_CHAN_PRESS, &pressure) == 0) {
+		if (sensor_channel_get(bmp_dev, SENSOR_CHAN_PRESS, &pressure) == 0) {
 			sample->pressure_kpa = sensor_value_to_double(&pressure);
 			sample->altitude_m = pressure_to_altitude_m(sample->pressure_kpa);
 			sample->pressure_valid = true;
 		}
 
-		if (sensor_channel_get(pressure_dev, SENSOR_CHAN_AMBIENT_TEMP, &temperature) == 0) {
+		if (sensor_channel_get(bmp_dev, SENSOR_CHAN_AMBIENT_TEMP, &temperature) == 0) {
 			sample->temperature_c = sensor_value_to_double(&temperature);
 			sample->temperature_valid = true;
 		}

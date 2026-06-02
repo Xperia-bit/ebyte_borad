@@ -77,12 +77,14 @@
         compatible = "bosch,bmp581";
         reg = <0x46>;
         status = "okay";
+        zephyr,deferred-init;
     };
 
     lsm6dso: lsm6dso@6a {
         compatible = "st,lsm6dso";
         reg = <0x6a>;
         status = "okay";
+        zephyr,deferred-init;
     };
 };
 

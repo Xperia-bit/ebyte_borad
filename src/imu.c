@@ -15,7 +15,7 @@
 #error "Missing devicetree alias: lsm6dso"
 #endif
 
-static const struct device *const imu_dev = DEVICE_DT_GET(DT_ALIAS(lsm6dso));
+const struct device *const imu_dev = DEVICE_DT_GET(DT_ALIAS(lsm6dso));
 
 static int set_sampling_frequency(const struct device *dev)
 {
