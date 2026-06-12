@@ -131,21 +131,27 @@ int system_init(void)
 	gpio_pin_set_dt(&sensor_enable, 1);
 	k_msleep(1000);
 	// 初始化加速度计
-	ret = device_init(bmp_dev);
-    if (ret && ret != -EALREADY) {
-        df_print("device_init bmp581 failed: %d\n", ret);
-	}
+	// ret = device_init(bmp_dev);
+    // if (ret && ret != -EALREADY) {
+    //     df_print("device_init bmp581 failed: %d\n", ret);
+	// }
+	// 初始化 BMP580，使用 Bosch BMP5 SensorAPI
+    ret = sensor_init_all();
+    if (ret != 0) {
+        df_print("sensor_init_all failed: %d\n", ret);
+        return ret;
+    }
 	// 初始化IMU
 	ret = device_init(imu_dev);
 	if (ret && ret != -EALREADY) {
 		df_print("device_init imu failed: %d\n", ret);
 	}
 	// 检查初始化
-	ret = sensor_init_all();
-	if (ret != 0) {
-		df_print("sensor_init_all failed: %d\n", ret);
-		return 0;
-	}
+	// ret = sensor_init_all();
+	// if (ret != 0) {
+	// 	df_print("sensor_init_all failed: %d\n", ret);
+	// 	return 0;
+	// }
 	// 检查初始化
 	ret = imu_init();
 	if (ret != 0) {

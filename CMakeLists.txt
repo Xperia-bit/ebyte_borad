@@ -8,3 +8,11 @@ target_sources(app PRIVATE src/main.c)
 target_sources(app PRIVATE src/print.c)
 target_sources(app PRIVATE src/imu.c)
 target_sources(app PRIVATE src/sensor.c)
+
+target_sources(app PRIVATE
+    src/bmp5/bmp5.c
+)
+
+target_include_directories(app PRIVATE
+    src/bmp5
+)
